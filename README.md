@@ -7,7 +7,7 @@ Database prototype by **Data Dawgs Consulting** for ITM 354 (Group 2). A PHP + M
 ## Run it in XAMPP (about 2 minutes)
 
 1. Download this project: click the green **Code** button above, then **Download ZIP**, and unzip it.
-2. Rename the unzipped folder to `surfops` (GitHub names it `surfops-main`).
+2. Rename the unzipped folder to `surfops` (GitHub names it `SurfOps-main`).
 3. Move the `surfops` folder into XAMPP's `htdocs` folder (`C:\xampp\htdocs\surfops` on Windows).
 4. Open the XAMPP Control Panel and click **Start** next to **Apache** and **MySQL**.
 5. Go to **http://localhost/surfops/setup.php** and click **Install SurfOps**.
