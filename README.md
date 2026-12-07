@@ -29,7 +29,7 @@ Customers don't sign in. They book on the homepage and look up bookings and vide
 
 ## New after Dr. Chen's feedback
 
-- **Brighter look.** Turquoise, sunshine and coral colors instead of the vintage gold, and a homepage that says up front what you get.
+- **Brighter look.** Turquoise, sunshine and coral colors instead of the vintage gold. The homepage opens with "Ride your next wave in world-famous Waikīkī" and lists what you get right away.
 - **Clear sign-up offer.** Sign up free and get 10% off your first lesson (code `OHANA10`).
 - **Punch card.** Every 5th lesson booking, one surfer is free. It comes off the total by itself. Try booking as `kaleo.kapule72@example.com` to see it.
 - **Keiki lessons.** Kids ages 5 to 12, $65 each, up to 4 per lesson.
@@ -44,14 +44,15 @@ Open **http://localhost/surfops/requirements.php** in a second tab. It lists eve
 | Path | What it is |
 |---|---|
 | `index.php`, `book.php`, `open-times.php`, `my-bookings.php`, `my-videos.php` | Customer and partner site |
-| `staff/` | Employee operational interface |
+| `staff/` | Employee operational interface, including the Chat inbox |
 | `manager/` | Manager interface (owner only) |
 | `database/surfops.sql` | Full database: 13 tables (3NF), 6 views, indexes, CHECK constraints, sample data |
 | `database/roles.sql` | Optional MySQL accounts per role with GRANTs |
+| `api/chat.php` | Chat assistant: answers questions and saves leads to the Inquiry table |
 | `includes/booking.php` | Booking engine: Query 1 availability, double-booking protection in a transaction |
 | `config.php` | MySQL login (XAMPP defaults: user `root`, no password) |
 
-To change the homepage photos, replace the files in `assets/img` with new photos of the same names. They're tinted gold automatically.
+To change the homepage photos, replace the files in `assets/img` with new photos that use the same file names. Color photos work best.
 
 <img src="docs/phone.jpg" alt="SurfOps on a phone" width="300">
 

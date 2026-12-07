@@ -676,7 +676,8 @@ table.data tr.hl td { background: #fff6dc; }
 }
 
 /* polish */
-.hero-sun h1 { max-width: 16ch; text-wrap: balance; font-size: clamp(2.4rem, 4.9vw, 4.2rem); }
+.hero-sun h1 { max-width: none; text-wrap: wrap; font-size: clamp(2.3rem, 4.3vw, 3.6rem); }
+.hero-sun h1 .nw { white-space: nowrap; }
 .hero-sun .lede { font-size: 1.22rem; }
 .section-head h2 { letter-spacing: -.01em; }
 .session-photo img, .postcard img { transition: transform .5s; }

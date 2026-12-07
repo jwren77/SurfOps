@@ -27,7 +27,7 @@ include __DIR__ . '/includes/public_header.php';
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="hello">🌺 Aloha! Welcome to Waikīkī</p>
-      <h1>Ride your <mark>next wave</mark> in world&#8209;famous Waikīkī.</h1>
+      <h1><span class="nw">Ride your <mark>next wave</mark></span> in <span class="nw">world-famous</span> Waikīkī.</h1>
       <p class="lede">Warm water, gentle rollers and local instructors on Kūhiō Beach. First-timers, families and returning surfers all welcome.</p>
       <ul class="perks">
         <li><span>🤙</span>Local instructors who grew up on these breaks</li>
