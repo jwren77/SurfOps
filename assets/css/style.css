@@ -674,3 +674,13 @@ table.data tr.hl td { background: #fff6dc; }
   .sticker { width: 88px; height: 88px; } .sticker b { font-size: 1.6rem; }
   .postcard.p2 { top: 38%; }
 }
+
+/* polish */
+.hero-sun h1 { max-width: 16ch; text-wrap: balance; font-size: clamp(2.4rem, 4.9vw, 4.2rem); }
+.hero-sun .lede { font-size: 1.22rem; }
+.section-head h2 { letter-spacing: -.01em; }
+.session-photo img, .postcard img { transition: transform .5s; }
+.session:hover .session-photo img { transform: scale(1.05); }
+.value { transition: transform .2s; }
+.value:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .waves .w1 { animation: none; } .session:hover, .value:hover, .btn:hover { transform: none; } }

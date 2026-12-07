@@ -2,7 +2,7 @@
 // Customer and partner homepage (Figure 2.3). Process 1.0 (join / lead capture) and 2.0 (start a booking).
 require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/booking.php';
-$pageTitle = 'Surf lessons for every age and board rentals on Waikīkī Beach';
+$pageTitle = 'Ride your next wave in world-famous Waikīkī';
 
 $hotels = rows('SELECT HotelID, HotelName FROM Hotel ORDER BY HotelName');
 $today = date('Y-m-d');
@@ -27,8 +27,8 @@ include __DIR__ . '/includes/public_header.php';
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="hello">🌺 Aloha! Welcome to Waikīkī</p>
-      <h1>Stand up on your <mark>first wave</mark> in Waikīkī.</h1>
-      <p class="lede">Surf lessons for every age and board rentals right on Kūhiō Beach. Everything you need comes in one booking.</p>
+      <h1>Ride your <mark>next wave</mark> in world&#8209;famous Waikīkī.</h1>
+      <p class="lede">Warm water, gentle rollers and local instructors on Kūhiō Beach. First-timers, families and returning surfers all welcome.</p>
       <ul class="perks">
         <li><span>🤙</span>Local instructors who grew up on these breaks</li>
         <li><span>🏄</span>A board sized to your height and weight</li>
@@ -42,7 +42,7 @@ include __DIR__ . '/includes/public_header.php';
     </div>
     <div class="postcards" aria-hidden="true">
       <div class="postcard p1"><img src="<?= url('assets/img/photo-lessons.jpg') ?>" alt=""><span>Waikīkī · Lēahi</span></div>
-      <div class="postcard p2"><img src="<?= url('assets/img/photo-hero.jpg') ?>" alt=""><span>Your first wave</span></div>
+      <div class="postcard p2"><img src="<?= url('assets/img/photo-hero.jpg') ?>" alt=""><span>Kūhiō Beach</span></div>
       <div class="sticker"><small>lessons from</small><b>$<?= LESSON_PRICE['Keiki'] ?></b></div>
     </div>
   </div>
@@ -105,7 +105,7 @@ include __DIR__ . '/includes/public_header.php';
     <div class="section-head center">
       <p class="eyebrow">Why South Shore</p>
       <h2>Everything you need, in one booking</h2>
-      <p>Other stands rent you a board. We get you standing up, and send you home with the video to prove it.</p>
+      <p>Lesson, board, rash guard, video and certificate. One price, no surprises on the beach.</p>
     </div>
     <div class="values">
       <div class="value v1"><span class="ic" aria-hidden="true">🤙</span><h3>Local instructors</h3><p><?= $instrCount ?> instructors who grew up surfing Waikīkī. Pick yours, or we match you with the best one free.</p></div>
