@@ -22,83 +22,83 @@ $slotNotes = [
 ];
 include __DIR__ . '/includes/public_header.php';
 ?>
-<section class="hero-photo">
-  <div class="panels" aria-hidden="true">
-    <div class="duo"><img src="<?= url('assets/img/photo-hero.jpg') ?>" alt=""></div>
-  </div>
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Aloha! Welcome to Waikīkī</p>
-      <h1>Stand up on your first wave in Waikīkī.</h1>
+<section class="hero-sun">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hello">🌺 Aloha! Welcome to Waikīkī</p>
+      <h1>Stand up on your <mark>first wave</mark> in Waikīkī.</h1>
       <p class="lede">Surf lessons for every age and board rentals right on Kūhiō Beach. Everything you need comes in one booking.</p>
       <ul class="perks">
-        <li>Local instructors who grew up on these breaks</li>
-        <li>A board sized to your height and weight</li>
-        <li>Video of your ride and a certificate</li>
-        <li>Rentals on the sand, steps from your lesson</li>
+        <li><span>🤙</span>Local instructors who grew up on these breaks</li>
+        <li><span>🏄</span>A board sized to your height and weight</li>
+        <li><span>🎥</span>Video of your ride and a certificate</li>
+        <li><span>🌴</span>Rentals on the sand, steps from your lesson</li>
       </ul>
       <div class="actions">
-        <a class="btn btn-red" href="<?= url('book.php') ?>">Book a Lesson · from $<?= LESSON_PRICE['Keiki'] ?></a>
-        <a class="btn btn-light" href="<?= url('open-times.php#rentals') ?>">Rent a Board</a>
+        <a class="btn btn-red btn-lg" href="<?= url('book.php') ?>">Book a Lesson</a>
+        <a class="btn btn-white btn-lg" href="<?= url('open-times.php#rentals') ?>">Rent a Board</a>
       </div>
     </div>
-    <div class="join-card" id="join">
-      <?php if ($joined): ?>
-        <p class="eyebrow">You're in!</p>
-        <h2>Aloha, <?= h($joined['name']) ?>.</h2>
-        <p>Your details are saved, so booking takes seconds. Here is your welcome code:</p>
-        <p class="code"><?= h($joined['code']) ?></p>
-        <p class="small muted"><?= (int)$joined['pct'] ?>% off your first lesson. Your punch card starts with your first booking.</p>
-        <a class="btn btn-red btn-block" href="<?= url('book.php?email=' . urlencode($joined['email'])) ?>">Book my first lesson</a>
-      <?php else: ?>
-        <div class="offer"><b>10% off</b><span>your first lesson when you sign up. It's free.</span></div>
-        <ul class="join-perks">
-          <li>Punch card: every <?= LOYALTY_EVERY ?>th lesson, one surfer is free</li>
-          <li>Your details and board sizes saved for next time</li>
-          <li>All your lesson videos in one place</li>
-        </ul>
-        <form method="post" action="<?= url('join.php') ?>" novalidate data-validate>
-          <?= csrf_field() ?>
-          <div class="field"><label for="j-name">Your name</label><input id="j-name" name="name" type="text" required autocomplete="name"></div>
-          <div class="field"><label for="j-email">Email address</label><input id="j-email" name="email" type="email" required autocomplete="email"></div>
-          <div class="field">
-            <span class="sr-only">Visiting or local</span>
-            <div class="toggle">
-              <input type="radio" name="residency" id="j-vis" value="Visitor" checked><label for="j-vis">Visiting</label>
-              <input type="radio" name="residency" id="j-res" value="Resident"><label for="j-res">I live here</label>
-            </div>
-          </div>
-          <div class="field"><label for="j-src">Hotel or how you heard about us</label>
-            <select id="j-src" name="source">
-              <option value="">Choose one</option>
-              <optgroup label="Partner hotels">
-                <?php foreach ($hotels as $ht): ?><option value="hotel:<?= (int)$ht['HotelID'] ?>"><?= h($ht['HotelName']) ?></option><?php endforeach; ?>
-              </optgroup>
-              <optgroup label="Other">
-                <option value="Online">Found you online</option>
-                <option value="Friend">A friend told me</option>
-                <option value="Walk-in">Walked by the beach stand</option>
-              </optgroup>
-            </select>
-          </div>
-          <button class="btn btn-red btn-block" type="submit">Sign up and get 10% off</button>
-        </form>
-      <?php endif; ?>
+    <div class="postcards" aria-hidden="true">
+      <div class="postcard p1"><img src="<?= url('assets/img/photo-lessons.jpg') ?>" alt=""><span>Waikīkī · Lēahi</span></div>
+      <div class="postcard p2"><img src="<?= url('assets/img/photo-hero.jpg') ?>" alt=""><span>Your first wave</span></div>
+      <div class="sticker"><small>lessons from</small><b>$<?= LESSON_PRICE['Keiki'] ?></b></div>
     </div>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C180 80 360 0 540 30 C720 60 900 70 1080 36 C1260 4 1350 20 1440 34 V80 H0Z"/></svg>
-</section>
-
-<div class="quickbar">
-  <form class="wrap" method="get" action="<?= url('open-times.php') ?>">
+  <form class="quickcard wrap-inner" method="get" action="<?= url('open-times.php') ?>">
     <div><label for="q-date">Lesson date</label><input id="q-date" type="date" name="date" min="<?= $today ?>" value="<?= $showDate ?>"></div>
     <div><label for="q-type">Lesson</label>
       <select id="q-type" name="type"><?php foreach (LESSON_LABEL as $k => $lbl): ?><option value="<?= $k ?>"><?= h($lbl) ?></option><?php endforeach; ?></select></div>
-    <div><label for="q-n">Number of surfers</label>
+    <div><label for="q-n">Surfers</label>
       <select id="q-n" name="surfers"><?php for ($i = 1; $i <= 4; $i++): ?><option><?= $i ?></option><?php endfor; ?></select></div>
-    <button class="btn btn-gold" type="submit">See available times</button>
+    <button class="btn btn-red" type="submit">See open times</button>
   </form>
-</div>
+  <svg class="waves" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 60 C200 100 380 20 600 50 C820 80 980 110 1200 70 C1320 48 1390 52 1440 60 V140 H0Z"/>
+    <path class="w2" d="M0 90 C220 60 420 120 640 96 C860 72 1040 60 1240 92 C1340 108 1400 104 1440 98 V140 H0Z"/>
+  </svg>
+</section>
+
+<section class="join-band" id="join">
+  <div class="wrap join-grid">
+    <?php if ($joined): ?>
+      <div class="join-copy">
+        <p class="kicker">You're in, <?= h($joined['name']) ?>!</p>
+        <h2>Your code: <span class="code"><?= h($joined['code']) ?></span></h2>
+        <p><?= (int)$joined['pct'] ?>% off your first lesson. Your details are saved and your punch card starts with your first booking.</p>
+      </div>
+      <a class="btn btn-sun btn-lg" href="<?= url('book.php?email=' . urlencode($joined['email'])) ?>">Book my first lesson</a>
+    <?php else: ?>
+      <div class="join-copy">
+        <p class="kicker">Sign up free</p>
+        <h2><span class="big">10% off</span> your first lesson</h2>
+        <ul class="join-perks">
+          <li>Punch card: every <?= LOYALTY_EVERY ?>th lesson, one surfer is free</li>
+          <li>Your details and board sizes saved</li>
+          <li>All your lesson videos in one place</li>
+        </ul>
+      </div>
+      <form class="join-form" method="post" action="<?= url('join.php') ?>" novalidate data-validate>
+        <?= csrf_field() ?>
+        <div class="field"><label for="j-name">Your name</label><input id="j-name" name="name" type="text" required autocomplete="name"></div>
+        <div class="field"><label for="j-email">Email address</label><input id="j-email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><span class="sr-only">Visiting or local</span>
+          <div class="toggle">
+            <input type="radio" name="residency" id="j-vis" value="Visitor" checked><label for="j-vis">Visiting</label>
+            <input type="radio" name="residency" id="j-res" value="Resident"><label for="j-res">I live here</label>
+          </div></div>
+        <div class="field"><label for="j-src">Hotel or how you heard about us</label>
+          <select id="j-src" name="source">
+            <option value="">Choose one</option>
+            <optgroup label="Partner hotels"><?php foreach ($hotels as $ht): ?><option value="hotel:<?= (int)$ht['HotelID'] ?>"><?= h($ht['HotelName']) ?></option><?php endforeach; ?></optgroup>
+            <optgroup label="Other"><option value="Online">Found you online</option><option value="Friend">A friend told me</option><option value="Walk-in">Walked by the beach stand</option></optgroup>
+          </select></div>
+        <button class="btn btn-sun btn-block" type="submit">Get my 10% off</button>
+      </form>
+    <?php endif; ?>
+  </div>
+</section>
 
 <section class="section">
   <div class="wrap">
@@ -116,7 +116,7 @@ include __DIR__ . '/includes/public_header.php';
   </div>
 </section>
 
-<section class="section section-sand">
+<section class="section section-sky">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Lessons and rentals</p>

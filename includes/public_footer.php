@@ -55,7 +55,7 @@
       <button class="btn btn-red btn-sm" type="submit">Send</button>
     </form>
   </section>
-  <button type="button" class="chat-fab" aria-controls="chat-panel" aria-expanded="false"><span aria-hidden="true">💬</span> Questions? Chat with us</button>
+  <button type="button" class="chat-fab" aria-controls="chat-panel" aria-expanded="false"><span aria-hidden="true">💬</span> Chat with us</button>
 </div>
 <script src="<?= url('assets/js/app.js') ?>"></script>
 </body>
