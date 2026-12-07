@@ -11,6 +11,7 @@ if ($ref = get('done')) {
     $b = row("SELECT r.*, c.CustomerName, c.Email, l.LessonDate, l.StartTime, l.EndTime, l.LessonType,
                      (SELECT i.InstructorName FROM Lesson_Assignment la JOIN Instructor i ON i.InstructorID = la.InstructorID
                        WHERE la.LessonID = l.LessonID AND la.AssignmentStatus <> 'Declined' LIMIT 1) AS InstructorName,
+                     c.CustomerID,
                      (SELECT GROUP_CONCAT(p.ParticipantName SEPARATOR ', ') FROM Lesson_Participant lp
                         JOIN Participant p ON p.ParticipantID = lp.ParticipantID WHERE lp.ReservationID = r.ReservationID) AS Surfers
                 FROM Reservation r JOIN Customer c ON c.CustomerID = r.CustomerID JOIN Lesson l ON l.LessonID = r.LessonID
@@ -18,7 +19,7 @@ if ($ref = get('done')) {
     if (!$b) redirect(url('book.php'));
     include __DIR__ . '/includes/public_header.php'; ?>
     <section class="confirm-hero wrap">
-      <svg class="seal" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#b0402c"/><circle cx="42" cy="42" r="33" fill="none" stroke="#f6e3bd" stroke-width="2" stroke-dasharray="3 5"/><path d="M27 43l10 10 20-22" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="seal" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ff5d4a"/><circle cx="42" cy="42" r="33" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 5"/><path d="M27 43l10 10 20-22" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p class="eyebrow">Mahalo, <?= h(strtok($b['CustomerName'], ' ')) ?></p>
       <h1>You're on the schedule.</h1>
       <p class="muted">A confirmation is on its way to <?= h($b['Email']) ?>.</p>
@@ -33,8 +34,14 @@ if ($ref = get('done')) {
           <dt>Instructor</dt><dd><?= h($b['InstructorName'] ?? 'Being assigned') ?> <span class="small muted">· we'll confirm your instructor shortly</span></dd>
           <dt>Boards</dt><dd>Held for your group and sized at check-in</dd>
           <dt>Lesson video</dt><dd><?= $b['FilmingRequested'] ? 'Included · link arrives in My Lesson Videos' : 'Not requested' ?></dd>
+          <?php if ($b['LoyaltyDiscount'] > 0): ?><dt>Punch card</dt><dd>Free lesson applied · −<?= money($b['LoyaltyDiscount']) ?></dd><?php endif; ?>
           <dt>Total</dt><dd><b><?= money($b['TotalPrice']) ?></b> <span class="small muted">· paid in FareHarbor</span></dd>
         </dl>
+      </div>
+      <?php $ls = loyalty_status((int)$b['CustomerID']); ?>
+      <div class="loyal-card" style="max-width:640px;margin:0 auto 2rem">
+        <div><b>Your punch card</b><span><?= $ls['next_free'] ? 'Your next lesson booking includes one free surfer.' : $ls['left'] . ' more lesson' . ($ls['left'] === 1 ? '' : 's') . ' until one surfer surfs free.' ?></span></div>
+        <?= punch_card($ls) ?>
       </div>
       <p style="text-align:center;margin-bottom:3rem">
         <a class="btn btn-navy" href="<?= url('my-bookings.php?find=' . urlencode($b['Email'])) ?>">View my bookings</a>
@@ -48,7 +55,7 @@ if ($ref = get('done')) {
 // ---------- form values (from GET, a returning customer, or a failed POST) ----------
 $today = date('Y-m-d');
 $v = [
-    'date' => get('date', $today), 'time' => get('time'), 'type' => get('type') === 'Private' ? 'Private' : 'Group',
+    'date' => get('date', $today), 'time' => get('time'), 'type' => lesson_type(get('type')),
     'instructor' => 'best', 'name' => '', 'email' => strtolower(get('email')), 'phone' => '', 'residency' => 'Visitor',
     'source' => '', 'filming' => 1, 'method' => $staffBanner ? 'Phone' : 'Online',
     'p' => [['name' => '', 'ft' => '', 'in' => '', 'w' => '', 't' => '0']],
@@ -57,9 +64,11 @@ $n = max(1, min(4, (int)get('surfers', 1)));
 for ($i = 1; $i < $n; $i++) $v['p'][] = ['name' => '', 'ft' => '', 'in' => '', 'w' => '', 't' => '0'];
 $errors = [];
 $welcome = null;
+$loyal = null;
 
 if ($v['email'] && ($c = row('SELECT * FROM Customer WHERE Email = ?', [$v['email']]))) {
     $welcome = strtok($c['CustomerName'], ' ');
+    $loyal = loyalty_status((int)$c['CustomerID']);
     $v['name'] = $c['CustomerName']; $v['phone'] = $c['Phone'] ?? ''; $v['residency'] = $c['Residency'];
     $v['source'] = $c['HotelID'] ? 'hotel:' . $c['HotelID'] : $c['ReferralSource'];
     $saved = rows('SELECT ParticipantName, HeightIn, WeightLb, TimesSurfed FROM Participant WHERE CustomerID = ? ORDER BY ParticipantID LIMIT 4', [$c['CustomerID']]);
@@ -71,7 +80,7 @@ if ($v['email'] && ($c = row('SELECT * FROM Customer WHERE Email = ?', [$v['emai
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
-    $v['date'] = post('date'); $v['time'] = post('time'); $v['type'] = post('type') === 'Private' ? 'Private' : 'Group';
+    $v['date'] = post('date'); $v['time'] = post('time'); $v['type'] = lesson_type(post('type'));
     $v['instructor'] = post('instructor', 'best'); $v['name'] = post('name'); $v['email'] = strtolower(post('email'));
     $v['phone'] = post('phone'); $v['residency'] = post('residency') === 'Resident' ? 'Resident' : 'Visitor';
     $v['source'] = post('source'); $v['filming'] = post('filming') ? 1 : 0;
@@ -99,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['p'] = 'Give each surfer a name, height and weight so we can size their board.';
         }
         if (isset($seen[strtolower($p['name'])])) $errors['p'] = 'Each surfer needs a different name.';
+        if ($v['type'] === 'Keiki' && $h > 66) $errors['p'] = 'Keiki lessons are for kids ages 5 to 12. Book adults into a group or private lesson.';
         $seen[strtolower($p['name'])] = true;
         $parts[] = ['name' => $p['name'], 'height' => $h, 'weight' => (int)$p['w'], 'times' => max(0, min(99, (int)$p['t']))];
     }
@@ -133,6 +143,13 @@ include __DIR__ . '/includes/public_header.php';
 <div class="wrap">
   <?php if ($welcome): ?>
     <div class="notice"><b>Welcome back, <?= h($welcome) ?>.</b> Your details and surfer profiles are saved from your last visit, so this booking takes less than a minute.</div>
+    <?php if ($loyal && $loyal['bookings'] > 0): ?>
+    <div class="loyal-card">
+      <div><b><?= $loyal['next_free'] ? 'This booking earns a free lesson!' : 'Your punch card' ?></b>
+        <span><?= $loyal['next_free'] ? 'It is your ' . LOYALTY_EVERY . 'th booking, so one surfer is free. We took it off your total.' : $loyal['left'] . ' more lesson' . ($loyal['left'] === 1 ? '' : 's') . ' until one surfer surfs free.' ?></span></div>
+      <?= punch_card($loyal) ?>
+    </div>
+    <?php endif; ?>
   <?php else: ?>
     <div class="notice">Pick a time, tell us who is surfing, and choose your instructor. Payment is completed in FareHarbor.</div>
   <?php endif; ?>
@@ -151,7 +168,7 @@ include __DIR__ . '/includes/public_header.php';
           <div class="row" style="grid-template-columns:1fr 1fr">
             <div class="field"><label for="f-date">Date</label><input type="date" id="f-date" name="date" min="<?= $today ?>" value="<?= h($v['date']) ?>" class="<?= isset($errors['date']) ? 'invalid' : '' ?>"></div>
             <div class="field"><label for="f-type">Lesson</label>
-              <select id="f-type" name="type"><option value="Group"<?= sel('Group', $v['type']) ?>>Group · $85</option><option value="Private"<?= sel('Private', $v['type']) ?>>Private · $185</option></select></div>
+              <select id="f-type" name="type"><option value="Group"<?= sel('Group', $v['type']) ?>>Group · $85</option><option value="Private"<?= sel('Private', $v['type']) ?>>Private · $185</option><option value="Keiki"<?= sel('Keiki', $v['type']) ?>>Keiki kids (5-12) · $65</option></select></div>
           </div>
           <label>Start time</label>
           <div class="time-chips" id="timeChips">
@@ -182,7 +199,7 @@ include __DIR__ . '/includes/public_header.php';
             <?php endforeach; ?>
           </div>
           <button type="button" class="btn btn-line btn-sm" id="addSurfer">+ Add another surfer</button>
-          <p class="hint">Height and weight help us choose the right board before you arrive.</p>
+          <p class="hint">Height and weight help us choose the right board before you arrive. Keiki lessons are for kids ages 5 to 12; a parent stays on the beach.</p>
           <?php if (isset($errors['p'])): ?><p class="hint" style="color:var(--bad)"><?= h($errors['p']) ?></p><?php endif; ?>
         </div>
       </div>
@@ -238,7 +255,9 @@ include __DIR__ . '/includes/public_header.php';
             <dt>Boards</dt><dd>Held for you</dd>
             <dt>Lesson video</dt><dd id="s-video"><?= $v['filming'] ? 'Included' : 'Not requested' ?></dd>
             <dt>Certificate</dt><dd>Included</dd>
-            <div class="total" style="display:contents"><dt>Total</dt><dd id="s-total" class="num"><?= money(LESSON_PRICE[$v['type']] * count($v['p'])) ?></dd></div>
+            <?php $free = $loyal && $loyal['next_free'] ? LESSON_PRICE[$v['type']] : 0; ?>
+            <?php if ($free): ?><dt>Punch card · 1 surfer free</dt><dd id="s-loyal" class="num">−<?= money($free) ?></dd><?php endif; ?>
+            <div class="total" style="display:contents"><dt>Total</dt><dd id="s-total" class="num"><?= money(LESSON_PRICE[$v['type']] * count($v['p']) - $free) ?></dd></div>
           </dl>
           <button class="btn btn-red btn-block" type="submit">Confirm and pay in FareHarbor</button>
           <p class="fine">Payment stays in FareHarbor. SurfOps never stores card details.</p>
@@ -252,5 +271,5 @@ include __DIR__ . '/includes/public_header.php';
   </form>
   <div style="height:3rem"></div>
 </div>
-<script>window.SURFOPS = { api: "<?= url('api/slots.php') ?>", prices: <?= json_encode(LESSON_PRICE) ?>, caps: <?= json_encode(LESSON_CAP) ?> };</script>
+<script>window.SURFOPS = { api: "<?= url('api/slots.php') ?>", prices: <?= json_encode(LESSON_PRICE) ?>, caps: <?= json_encode(LESSON_CAP) ?>, loyaltyFree: <?= $loyal && $loyal['next_free'] ? 'true' : 'false' ?> };</script>
 <?php include __DIR__ . '/includes/public_footer.php'; ?>

@@ -50,12 +50,15 @@ $groups = [
   ['NF4', 'No payment card data stored; payments stay in FareHarbor', 'All', 'manager/database.php', 'Met'],
  ],
  'Beyond the requirements' => [
-  ['B1', '"Join the ʻohana" lead capture on the homepage, with a welcome discount', '1.0', 'index.php#join', 'Beyond'],
+  ['B1', 'Free sign-up on the homepage with a clear offer: 10% off the first lesson (lead capture)', '1.0', 'index.php#join', 'Beyond'],
   ['B2', 'Board size suggestions from height, weight and experience at check-in', '4.0', 'staff/index.php', 'Beyond'],
   ['B3', 'Customer self-service: My Bookings lookup and surfer-detail updates', '1.0, 2.0', 'my-bookings.php?find=mia', 'Beyond'],
   ['B4', 'Instructors accept or decline offered lessons from their own login', '3.0', 'login.php?as=kai', 'Beyond'],
   ['B5', 'Ad hoc report builder for the owner, showing the SQL it writes', '7.0', 'manager/custom.php', 'Beyond'],
   ['B6', 'Database views, including an instructor security view, visible in the app', '—', 'manager/database.php', 'Beyond'],
+  ['B7', 'Loyalty punch card: every 5th lesson booking, one surfer is free (applied automatically, shown to customer and staff)', '2.0', 'my-bookings.php?find=leah.brooks56@example.com', 'Beyond'],
+  ['B8', 'Keiki (kids 5-12) lesson type for families, with its own price and size check', '2.0', 'book.php?type=Keiki', 'Beyond'],
+  ['B9', 'Website chat assistant answers FAQs from live data and saves leads to the Inquiry table; staff Chat inbox', '1.0', 'staff/inquiries.php', 'Beyond'],
  ],
 ];
 $total = array_sum(array_map('count', $groups));

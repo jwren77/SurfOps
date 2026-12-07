@@ -26,11 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $find = get('find');
 $customer = null; $upcoming = []; $past = []; $surfers = [];
 if ($find !== '') {
-    $digits = preg_replace('/\D/', '', $find);
+    // Only treat the search as a phone number when it looks like one (so an email with digits never matches a phone)
+    $digits = str_contains($find, '@') ? '' : preg_replace('/\D/', '', $find);
+    if (strlen($digits) < 7) $digits = '';
     $customer = row("SELECT c.*, h.HotelName FROM Customer c LEFT JOIN Hotel h ON h.HotelID = c.HotelID
                       WHERE c.Email = ? OR (? <> '' AND REPLACE(REPLACE(c.Phone,'-',''),' ','') LIKE ?)
                          OR c.CustomerID = (SELECT CustomerID FROM Reservation WHERE FareHarborRef = ?)
-                      LIMIT 1", [strtolower($find), $digits, $digits !== '' ? '%' . $digits : '', strtoupper($find)]);
+                      ORDER BY c.Email = ? DESC LIMIT 1", [strtolower($find), $digits, $digits !== '' ? '%' . $digits : '', strtoupper($find), strtolower($find)]);
     if ($customer) {
         $all = rows("SELECT r.FareHarborRef, r.NumSurfers, r.TotalPrice, r.ReservationStatus, r.FilmingRequested,
                             l.LessonDate, l.StartTime, l.LessonType, s.Instructor, s.AssignmentStatus
@@ -40,6 +42,7 @@ if ($find !== '') {
         foreach ($all as $r) ($r['LessonDate'] >= date('Y-m-d') ? $upcoming[] = $r : $past[] = $r);
         $upcoming = array_reverse($upcoming);
         $surfers = rows('SELECT * FROM Participant WHERE CustomerID = ? ORDER BY ParticipantID', [$customer['CustomerID']]);
+        $loyal = loyalty_status((int)$customer['CustomerID']);
     }
 }
 include __DIR__ . '/includes/public_header.php';
@@ -86,6 +89,12 @@ include __DIR__ . '/includes/public_header.php';
           <?php endif; ?>
         </div>
         <div class="stack">
+          <div class="card loyal-box">
+            <div class="card-head"><h3>Punch card</h3><span class="meta"><?= (int)$loyal['bookings'] ?> lesson<?= $loyal['bookings'] == 1 ? '' : 's' ?> booked</span></div>
+            <?= punch_card($loyal) ?>
+            <p class="small" style="margin:.8rem 0 0"><?php if ($loyal['next_free']): ?><b>Your next booking is on us:</b> one surfer free, taken off automatically.<?php else: ?>Every <?= LOYALTY_EVERY ?>th lesson, one surfer surfs free. <b><?= $loyal['left'] ?> to go.</b><?php endif; ?>
+            <?php if ($loyal['saved'] > 0): ?><br><span class="muted">You have saved <?= money($loyal['saved']) ?> with your card so far.</span><?php endif; ?></p>
+          </div>
           <div class="card">
             <h3>Surfer details</h3>
             <p class="small muted">Keep heights and weights current so your board is ready when you arrive.</p>

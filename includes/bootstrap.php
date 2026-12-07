@@ -63,6 +63,7 @@ function pill(string $text): string {
     $map = [
         'Confirmed' => 'ok', 'Checked in' => 'ok', 'Delivered' => 'ok', 'Available' => 'ok', 'Good' => 'ok',
         'Scheduled' => 'ok', 'Completed' => 'mute', 'Ready' => 'ok', 'Returned' => 'mute', 'Met' => 'ok',
+        'New' => 'warn', 'Contacted' => 'info', 'Booked' => 'ok', 'Closed' => 'mute',
         'Offered' => 'warn', 'Awaiting instructor' => 'warn', 'Fair' => 'warn', 'Editing' => 'warn',
         'Sent' => 'info', 'Recording' => 'info', 'Requested' => 'info', 'Open' => 'info', 'On rental' => 'info',
         'Not sent' => 'mute', 'Declined' => 'bad', 'Needs repair' => 'bad', 'Out of service' => 'bad',
@@ -114,8 +115,30 @@ function require_role(string ...$roles): array {
 
 // ---------- business rules ----------
 const SLOT_TIMES = ['07:00:00', '09:00:00', '11:00:00', '13:00:00', '15:00:00'];
-const LESSON_PRICE = ['Group' => 85, 'Private' => 185];
-const LESSON_CAP = ['Group' => 4, 'Private' => 2];
+const LESSON_PRICE = ['Group' => 85, 'Private' => 185, 'Keiki' => 65];
+const LESSON_CAP = ['Group' => 4, 'Private' => 2, 'Keiki' => 4];
+const LESSON_LABEL = ['Group' => 'Group lesson (up to 4)', 'Private' => 'Private lesson (1-2)', 'Keiki' => 'Keiki kids lesson (ages 5-12)'];
+const LOYALTY_EVERY = 5;   // punch card: every 5th lesson booking, one surfer surfs free
+
+function lesson_type(string $t): string { return array_key_exists($t, LESSON_PRICE) ? $t : 'Group'; }
+
+// Loyalty punch card for one customer: counts lesson bookings that were not cancelled.
+function loyalty_status(int $customerId): array {
+    $n = (int)val("SELECT COUNT(*) FROM Reservation WHERE CustomerID = ? AND ReservationStatus <> 'Cancelled'", [$customerId]);
+    $saved = (float)val("SELECT COALESCE(SUM(LoyaltyDiscount),0) FROM Reservation WHERE CustomerID = ? AND ReservationStatus <> 'Cancelled'", [$customerId]);
+    $stamps = $n % LOYALTY_EVERY;
+    return ['bookings' => $n, 'stamps' => $stamps, 'left' => LOYALTY_EVERY - $stamps,
+            'next_free' => $stamps === LOYALTY_EVERY - 1, 'free_earned' => intdiv($n, LOYALTY_EVERY), 'saved' => $saved];
+}
+
+function punch_card(array $ls, bool $compact = false): string {
+    $o = '<div class="punch' . ($compact ? ' compact' : '') . '" aria-label="' . $ls['stamps'] . ' of ' . LOYALTY_EVERY . ' stamps">';
+    for ($i = 1; $i <= LOYALTY_EVERY; $i++) {
+        $cls = $i <= $ls['stamps'] ? 'on' : ($i === LOYALTY_EVERY ? 'free' : '');
+        $o .= '<span class="' . $cls . '">' . ($i === LOYALTY_EVERY ? 'FREE' : $i) . '</span>';
+    }
+    return $o . '</div>';
+}
 
 // Board sizing used by staff when assigning boards (height, weight, experience)
 function suggest_board(int $heightIn, int $weightLb, int $timesSurfed): array {

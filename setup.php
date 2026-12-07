@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canConnect) {
 <main class="wrap" style="max-width:720px;padding-block:3rem">
   <p class="eyebrow">Data Dawgs · SurfOps prototype</p>
   <h1>Install the SurfOps database</h1>
-  <p class="muted">This creates the <code>surfops</code> database in XAMPP's MySQL: 12 tables, 6 views, indexes, constraints and fictional sample data for South Shore Surf Co.</p>
+  <p class="muted">This creates the <code>surfops</code> database in XAMPP's MySQL: 13 tables, 6 views, indexes, constraints and fictional sample data for South Shore Surf Co.</p>
 
   <?php if (isset($_GET['missing']) && !$installed): ?><div class="flash flash-info">The site needs its database first. Click Install below.</div><?php endif; ?>
   <?php if ($status): ?><div class="flash flash-ok"><?= htmlspecialchars($status) ?></div><?php endif; ?>

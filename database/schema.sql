@@ -31,7 +31,7 @@ CREATE TABLE Customer (
   Email           VARCHAR(80)  NOT NULL UNIQUE,
   Phone           VARCHAR(20),
   Residency       ENUM('Visitor','Resident') NOT NULL DEFAULT 'Visitor',
-  ReferralSource  ENUM('Hotel','Online','Walk-in','Friend') NOT NULL DEFAULT 'Online',
+  ReferralSource  ENUM('Hotel','Online','Walk-in','Friend','Chat') NOT NULL DEFAULT 'Online',
   HotelID         INT NULL,
   CreatedAt       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_customer_hotel FOREIGN KEY (HotelID) REFERENCES Hotel(HotelID)
@@ -55,7 +55,7 @@ CREATE TABLE Lesson (
   LessonDate      DATE         NOT NULL,
   StartTime       TIME         NOT NULL,
   EndTime         TIME         NOT NULL,
-  LessonType      ENUM('Group','Private') NOT NULL,
+  LessonType      ENUM('Group','Private','Keiki') NOT NULL,   -- Keiki = kids ages 5-12
   Capacity        TINYINT      NOT NULL,
   PricePerSurfer  DECIMAL(7,2) NOT NULL,
   LessonStatus    ENUM('Open','Scheduled','Completed','Cancelled') NOT NULL DEFAULT 'Open',
@@ -72,13 +72,15 @@ CREATE TABLE Reservation (
   NumSurfers         TINYINT      NOT NULL,
   TotalPrice         DECIMAL(8,2) NOT NULL,
   FilmingRequested   TINYINT(1)   NOT NULL DEFAULT 1,
+  LoyaltyDiscount    DECIMAL(7,2) NOT NULL DEFAULT 0,   -- every 5th lesson booking: one surfer free
   BookedAt           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CustomerID         INT NOT NULL,
   LessonID           INT NOT NULL,
   CONSTRAINT fk_res_customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) ON UPDATE CASCADE,
   CONSTRAINT fk_res_lesson   FOREIGN KEY (LessonID)   REFERENCES Lesson(LessonID)     ON UPDATE CASCADE,
   CONSTRAINT chk_surfers CHECK (NumSurfers BETWEEN 1 AND 4),
-  CONSTRAINT chk_price   CHECK (TotalPrice >= 0)
+  CONSTRAINT chk_price   CHECK (TotalPrice >= 0),
+  CONSTRAINT chk_loyalty CHECK (LoyaltyDiscount >= 0)
 ) ENGINE=InnoDB;
 
 -- M:N Lesson "Assigned To" Instructor; AssignmentStatus is the relationship attribute
@@ -168,6 +170,22 @@ CREATE TABLE Staff_Account (
   CONSTRAINT fk_staff_instructor FOREIGN KEY (InstructorID) REFERENCES Instructor(InstructorID) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- Website chat assistant: questions and contact details left by visitors (lead capture)
+CREATE TABLE Inquiry (
+  InquiryID      INT AUTO_INCREMENT PRIMARY KEY,
+  VisitorName    VARCHAR(60)  NOT NULL,
+  Email          VARCHAR(80)  NULL,
+  Phone          VARCHAR(20)  NULL,
+  Topic          ENUM('Lessons','Keiki','Rentals','Prices','Other') NOT NULL DEFAULT 'Other',
+  Message        VARCHAR(500) NOT NULL,
+  PreferredDate  DATE NULL,
+  InquiryStatus  ENUM('New','Contacted','Booked','Closed') NOT NULL DEFAULT 'New',
+  CreatedAt      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CustomerID     INT NULL,
+  CONSTRAINT fk_inquiry_customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) ON DELETE SET NULL,
+  CONSTRAINT chk_inquiry_contact CHECK (Email IS NOT NULL OR Phone IS NOT NULL)
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------------------
 --  SECONDARY INDEXES on the columns used by the frequent queries
 -- ---------------------------------------------------------------------
@@ -177,3 +195,4 @@ CREATE INDEX idx_customer_phone   ON Customer (Phone);                    -- Que
 CREATE INDEX idx_customer_name    ON Customer (CustomerName);             -- Query 5
 CREATE INDEX idx_rental_open      ON Rental (ActualReturn, ExpectedReturn);-- Query 4
 CREATE INDEX idx_res_booked       ON Reservation (BookedAt);              -- R2, R3
+CREATE INDEX idx_inquiry_status   ON Inquiry (InquiryStatus, CreatedAt);  -- staff inbox

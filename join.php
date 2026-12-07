@@ -25,6 +25,6 @@ if ($existing) {
     q('INSERT INTO Customer (CustomerName, Email, Residency, ReferralSource, HotelID) VALUES (?,?,?,?,?)',
       [$name, $email, $residency, $source, $hotel]);
 }
-$pct = [5, 10, 10, 15][random_int(0, 3)];
+$pct = 10;   // one clear offer: 10% off the first lesson
 $_SESSION['joined'] = ['name' => strtok($name, ' '), 'email' => $email, 'pct' => $pct, 'code' => 'OHANA' . $pct];
 redirect(url('index.php#join'));

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $name = post('name'); $email = strtolower(post('email')); $phone = post('phone');
     $res = post('residency') === 'Resident' ? 'Resident' : 'Visitor';
-    $src = in_array(post('source'), ['Hotel', 'Online', 'Walk-in', 'Friend'], true) ? post('source') : 'Walk-in';
+    $src = in_array(post('source'), ['Hotel', 'Online', 'Walk-in', 'Friend', 'Chat'], true) ? post('source') : 'Walk-in';
     $hotel = $src === 'Hotel' ? ((int)post('hotel') ?: null) : null;
     if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         flash('A customer record needs a name and a valid email.', 'bad');

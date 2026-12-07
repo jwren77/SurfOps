@@ -21,7 +21,7 @@ if ($subject === 'Lessons') {
         LEFT JOIN Hotel h ON h.HotelID = c.HotelID LEFT JOIN vw_daily_schedule s ON s.LessonID = l.LessonID";
     $where = ["l.LessonDate BETWEEN ? AND ?", "r.ReservationStatus <> 'Cancelled'"];
     $p = [$from, $to];
-    if (in_array($f['type'], ['Group', 'Private'], true)) { $where[] = 'l.LessonType = ?'; $p[] = $f['type']; }
+    if (in_array($f['type'], ['Group', 'Private', 'Keiki'], true)) { $where[] = 'l.LessonType = ?'; $p[] = $f['type']; }
     if (in_array($f['method'], ['Online', 'Phone', 'Walk-in', 'Hotel desk'], true)) { $where[] = 'r.BookingMethod = ?'; $p[] = $f['method']; }
     $metrics = "COUNT(*) AS Bookings, SUM(r.NumSurfers) AS Surfers, SUM(r.TotalPrice) AS Revenue, ROUND(AVG(r.TotalPrice), 2) AS AvgBooking";
 } else {
@@ -37,7 +37,7 @@ if ($subject === 'Lessons') {
                 ROUND(AVG(TIMESTAMPDIFF(MINUTE, t.StartDateTime, COALESCE(t.ActualReturn, NOW())) / 60), 1) AS AvgHours";
 }
 if (in_array($f['res'], ['Visitor', 'Resident'], true)) { $where[] = 'c.Residency = ?'; $p[] = $f['res']; }
-if (in_array($f['src'], ['Hotel', 'Online', 'Walk-in', 'Friend'], true)) { $where[] = 'c.ReferralSource = ?'; $p[] = $f['src']; }
+if (in_array($f['src'], ['Hotel', 'Online', 'Walk-in', 'Friend', 'Chat'], true)) { $where[] = 'c.ReferralSource = ?'; $p[] = $f['src']; }
 if ($f['hotel']) { $where[] = 'c.HotelID = ?'; $p[] = $f['hotel']; }
 if (!array_key_exists($group, $groups)) $group = 'Month';
 $gexpr = $groups[$group];
@@ -58,13 +58,13 @@ include __DIR__ . '/../includes/app_header.php';
     <div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="<?= h($to) ?>"></div>
     <div class="field"><label for="group">Group by</label><select id="group" name="group"><?php foreach (array_keys($groups) as $g): ?><option<?= sel($g, $group) ?>><?= $g ?></option><?php endforeach; ?></select></div>
     <?php if ($subject === 'Lessons'): ?>
-      <div class="field"><label for="type">Lesson type</label><select id="type" name="type"><option value="">Any</option><option<?= sel('Group', $f['type']) ?>>Group</option><option<?= sel('Private', $f['type']) ?>>Private</option></select></div>
+      <div class="field"><label for="type">Lesson type</label><select id="type" name="type"><option value="">Any</option><option<?= sel('Group', $f['type']) ?>>Group</option><option<?= sel('Private', $f['type']) ?>>Private</option><option<?= sel('Keiki', $f['type']) ?>>Keiki</option></select></div>
       <div class="field"><label for="method">Booked via</label><select id="method" name="method"><option value="">Any</option><?php foreach (['Online', 'Phone', 'Walk-in', 'Hotel desk'] as $m): ?><option<?= sel($m, $f['method']) ?>><?= $m ?></option><?php endforeach; ?></select></div>
     <?php else: ?>
       <div class="field"><label for="btype">Board type</label><select id="btype" name="btype"><option value="">Any</option><?php foreach (['Soft-top', 'Longboard', 'Funboard', 'Shortboard'] as $m): ?><option<?= sel($m, $f['btype']) ?>><?= $m ?></option><?php endforeach; ?></select></div>
     <?php endif; ?>
     <div class="field"><label for="res">Customers</label><select id="res" name="res"><option value="">Visitors and residents</option><option<?= sel('Visitor', $f['res']) ?>>Visitor</option><option<?= sel('Resident', $f['res']) ?>>Resident</option></select></div>
-    <div class="field"><label for="src">Referral</label><select id="src" name="src"><option value="">Any source</option><?php foreach (['Hotel', 'Online', 'Walk-in', 'Friend'] as $m): ?><option<?= sel($m, $f['src']) ?>><?= $m ?></option><?php endforeach; ?></select></div>
+    <div class="field"><label for="src">Referral</label><select id="src" name="src"><option value="">Any source</option><?php foreach (['Hotel', 'Online', 'Walk-in', 'Friend', 'Chat'] as $m): ?><option<?= sel($m, $f['src']) ?>><?= $m ?></option><?php endforeach; ?></select></div>
     <div class="field"><label for="hotel">Hotel</label><select id="hotel" name="hotel"><option value="">Any hotel</option><?php foreach ($hotels as $ht): ?><option value="<?= (int)$ht['HotelID'] ?>"<?= sel($ht['HotelID'], $f['hotel']) ?>><?= h($ht['HotelName']) ?></option><?php endforeach; ?></select></div>
     <button class="btn btn-red btn-sm">Run report</button>
   </div>

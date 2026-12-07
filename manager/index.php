@@ -16,7 +16,8 @@ $returning = (int)val("SELECT COUNT(DISTINCT r.CustomerID) FROM Reservation r JO
                                        WHERE r2.CustomerID = r.CustomerID AND l2.LessonDate < ? AND r2.ReservationStatus <> 'Cancelled')", [$m0, $today, $m0]);
 $lessonRev = row("SELECT COALESCE(SUM(r.TotalPrice),0) AS rev,
                          COALESCE(SUM(CASE WHEN l.LessonType = 'Group' THEN r.NumSurfers END),0) AS gs,
-                         COUNT(CASE WHEN l.LessonType = 'Private' THEN 1 END) AS pv
+                         COUNT(CASE WHEN l.LessonType = 'Private' THEN 1 END) AS pv,
+                         COALESCE(SUM(CASE WHEN l.LessonType = 'Keiki' THEN r.NumSurfers END),0) AS kk
                     FROM Reservation r JOIN Lesson l ON l.LessonID = r.LessonID
                    WHERE l.LessonDate BETWEEN ? AND ? AND r.ReservationStatus <> 'Cancelled'", [$m0, $today]);
 $rentRev = row('SELECT COALESCE(SUM(RentalPrice),0) AS rev, COUNT(*) AS n FROM Rental WHERE DATE(StartDateTime) BETWEEN ? AND ?', [$m0, $today]);
@@ -44,7 +45,7 @@ include __DIR__ . '/../includes/app_header.php';
 <div class="kpis">
   <div class="kpi"><div class="l">New customers</div><div class="n"><?= (int)$newC['n'] ?></div><div class="s"><?= (int)$newC['v'] ?> visitors · <?= (int)$newC['r'] ?> residents</div></div>
   <div class="kpi"><div class="l">Returning customers</div><div class="n"><?= $returning ?></div><div class="s"><?= $bookingsMtd ? round($returning / $bookingsMtd * 100) : 0 ?>% of <?= $bookingsMtd ?> bookings</div></div>
-  <div class="kpi"><div class="l">Lesson revenue</div><div class="n"><?= money($lessonRev['rev']) ?></div><div class="s"><?= (int)$lessonRev['gs'] ?> group surfers · <?= (int)$lessonRev['pv'] ?> private</div></div>
+  <div class="kpi"><div class="l">Lesson revenue</div><div class="n"><?= money($lessonRev['rev']) ?></div><div class="s"><?= (int)$lessonRev['gs'] ?> group · <?= (int)$lessonRev['pv'] ?> private · <?= (int)$lessonRev['kk'] ?> keiki</div></div>
   <div class="kpi"><div class="l">Rental revenue</div><div class="n"><?= money($rentRev['rev']) ?></div><div class="s"><?= (int)$rentRev['n'] ?> board rentals</div></div>
 </div>
 <div class="grid-3" style="margin-bottom:1.3rem">

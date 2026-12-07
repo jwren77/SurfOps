@@ -15,8 +15,8 @@ function free_instructors(string $date, string $time): array {
                   ORDER BY PriorityOrder", [$date, $time]);
 }
 
-// Group lessons already running in a slot that still have room
-function open_group_lessons(string $date, string $time): array {
+// Group or Keiki lessons already running in a slot that still have room (shared lessons others can join)
+function open_group_lessons(string $date, string $time, string $type = 'Group'): array {
     return rows("SELECT l.LessonID, l.Capacity,
                         l.Capacity - (SELECT COUNT(*) FROM Lesson_Participant lp WHERE lp.LessonID = l.LessonID) AS Room,
                         (SELECT i.InstructorID FROM Lesson_Assignment la JOIN Instructor i ON i.InstructorID = la.InstructorID
@@ -26,9 +26,9 @@ function open_group_lessons(string $date, string $time): array {
                         (SELECT i.Specialty FROM Lesson_Assignment la JOIN Instructor i ON i.InstructorID = la.InstructorID
                           WHERE la.LessonID = l.LessonID AND la.AssignmentStatus <> 'Declined' ORDER BY i.PriorityOrder LIMIT 1) AS Specialty
                    FROM Lesson l
-                  WHERE l.LessonDate = ? AND l.StartTime = ? AND l.LessonType = 'Group' AND l.LessonStatus <> 'Cancelled'
+                  WHERE l.LessonDate = ? AND l.StartTime = ? AND l.LessonType = ? AND l.LessonStatus <> 'Cancelled'
                  HAVING Room > 0
-                  ORDER BY Room DESC", [$date, $time]);
+                  ORDER BY Room DESC", [$date, $time, $type]);
 }
 
 // Lesson boards (soft-tops and longboards in usable condition) not already held in that slot
@@ -54,10 +54,10 @@ function slot_availability(string $date, string $type, int $surfers): array {
         $free = free_instructors($date, $time);
         $boards = boards_free_in_slot($date, $time);
         $s['boards'] = $boards;
-        if ($type === 'Group') {
-            $groups = open_group_lessons($date, $time);
+        if ($type !== 'Private') {
+            $groups = open_group_lessons($date, $time, $type);
             $room = array_sum(array_column($groups, 'Room'));
-            $spots = min($room + 4 * count($free), $boards);
+            $spots = min($room + LESSON_CAP[$type] * count($free), $boards);
             foreach ($groups as $g) {
                 if ($g['Room'] >= $surfers && $g['InstructorID']) {
                     $s['instructors'][] = ['id' => (int)$g['InstructorID'], 'name' => $g['InstructorName'],
@@ -126,8 +126,8 @@ function create_booking(array $in): array {
 
         $lessonId = null;
         $instr = $in['instructor']; // 'best' or InstructorID
-        if ($type === 'Group') {
-            foreach (open_group_lessons($date, $time) as $g) {
+        if ($type !== 'Private') {
+            foreach (open_group_lessons($date, $time, $type) as $g) {
                 if ($g['Room'] >= $n && ($instr === 'best' || (int)$instr === (int)$g['InstructorID'])) {
                     $lessonId = (int)$g['LessonID'];
                     break;
@@ -155,9 +155,12 @@ function create_booking(array $in): array {
 
         $customerId = upsert_customer($in['customer']);
         $ref = new_fareharbor_ref();
-        $price = LESSON_PRICE[$type] * $n;
-        q('INSERT INTO Reservation (FareHarborRef, BookingMethod, ReservationStatus, NumSurfers, TotalPrice, FilmingRequested, CustomerID, LessonID)
-           VALUES (?,?,\'Confirmed\',?,?,?,?,?)', [$ref, $in['method'], $n, $price, $in['filming'] ? 1 : 0, $customerId, $lessonId]);
+        // Loyalty punch card: if this is the customer's 5th, 10th, ... booking, one surfer's lesson is free
+        $loyalty = loyalty_status($customerId);
+        $discount = $loyalty['next_free'] ? LESSON_PRICE[$type] : 0;
+        $price = LESSON_PRICE[$type] * $n - $discount;
+        q('INSERT INTO Reservation (FareHarborRef, BookingMethod, ReservationStatus, NumSurfers, TotalPrice, FilmingRequested, LoyaltyDiscount, CustomerID, LessonID)
+           VALUES (?,?,\'Confirmed\',?,?,?,?,?,?)', [$ref, $in['method'], $n, $price, $in['filming'] ? 1 : 0, $discount, $customerId, $lessonId]);
         $resId = (int)$pdo->lastInsertId();
 
         foreach ($surfers as $p) {
@@ -181,7 +184,7 @@ function create_booking(array $in): array {
             q('INSERT IGNORE INTO Filming (LessonID) VALUES (?)', [$lessonId]);
         }
         $pdo->commit();
-        return ['ok' => true, 'ref' => $ref, 'id' => $resId];
+        return ['ok' => true, 'ref' => $ref, 'id' => $resId, 'discount' => $discount];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         return ['ok' => false, 'error' => 'We could not save that booking: ' . h($e->getMessage())];

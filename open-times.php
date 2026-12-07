@@ -8,8 +8,8 @@ $active = 'times';
 $today = date('Y-m-d');
 $date = get('date', $today);
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date < $today) $date = $today;
-$type = get('type') === 'Private' ? 'Private' : 'Group';
-$surfers = max(1, min($type === 'Private' ? 2 : 4, (int)get('surfers', 1)));
+$type = lesson_type(get('type'));
+$surfers = max(1, min(LESSON_CAP[$type], (int)get('surfers', 1)));
 $slots = slot_availability($date, $type, $surfers);
 
 // Query 3: which boards of a given type and length are available right now
@@ -41,10 +41,11 @@ include __DIR__ . '/includes/public_header.php';
         <select id="t-type" name="type" onchange="this.form.submit()">
           <option value="Group"<?= sel($type, 'Group') ?>>Group · $85 per surfer</option>
           <option value="Private"<?= sel($type, 'Private') ?>>Private · $185 per surfer</option>
+          <option value="Keiki"<?= sel($type, 'Keiki') ?>>Keiki kids (5-12) · $65 per child</option>
         </select></div>
       <div class="field"><label for="t-n">Surfers</label>
         <select id="t-n" name="surfers" onchange="this.form.submit()">
-          <?php for ($i = 1; $i <= ($type === 'Private' ? 2 : 4); $i++): ?><option<?= sel($i, $surfers) ?>><?= $i ?></option><?php endfor; ?>
+          <?php for ($i = 1; $i <= LESSON_CAP[$type]; $i++): ?><option<?= sel($i, $surfers) ?>><?= $i ?></option><?php endfor; ?>
         </select></div>
       <noscript><button class="btn btn-navy btn-sm">Update</button></noscript>
     </form>

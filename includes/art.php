@@ -7,12 +7,12 @@ function art_logo(int $size = 44): string {
 <svg class="brand-mark" width="$size" height="$size" viewBox="0 0 48 48" aria-hidden="true">
   <defs><clipPath id="lg-c"><circle cx="24" cy="24" r="22"/></clipPath></defs>
   <g clip-path="url(#lg-c)">
-    <rect width="48" height="48" fill="#b0402c"/>
-    <circle cx="24" cy="29" r="10" fill="#f6e6c4"/>
-    <path d="M0 29c6-4 10-4 16 0s10 4 16 0 10-4 16 0v19H0z" fill="#12354a"/>
-    <path d="M0 36c6-3 10-3 16 0s10 3 16 0 10-3 16 0" stroke="#f6e6c4" stroke-width="2" fill="none"/>
+    <rect width="48" height="48" fill="#5fd3dc"/>
+    <circle cx="24" cy="27" r="11" fill="#ffc233"/>
+    <path d="M0 29c6-4 10-4 16 0s10 4 16 0 10-4 16 0v19H0z" fill="#035e7b"/>
+    <path d="M0 36c6-3 10-3 16 0s10 3 16 0 10-3 16 0" stroke="#fff" stroke-width="2" fill="none"/>
   </g>
-  <circle cx="24" cy="24" r="22" fill="none" stroke="#12354a" stroke-width="2"/>
+  <circle cx="24" cy="24" r="22" fill="none" stroke="#035e7b" stroke-width="2"/>
 </svg>
 SVG;
 }
@@ -152,15 +152,15 @@ SVG;
 
 // Small thumbnail for lesson videos
 function art_video(int $seed): string {
-    $sun = ['#c9573a', '#c8963e', '#d07a4a', '#b0402c'][$seed % 4];
-    $sky = ['#f1ddb6', '#eac9a0', '#f3e2bf', '#e8c08f'][$seed % 4];
+    $sun = ['#ffc233', '#ff8a3d', '#ffd23f', '#ff6b5a'][$seed % 4];
+    $sky = ['#bdeff2', '#ffe3b8', '#c9f1f0', '#ffd9c2'][$seed % 4];
     $x = 380 + ($seed * 37) % 140;
     return <<<SVG
 <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <rect width="640" height="360" fill="$sky"/><circle cx="$x" cy="170" r="70" fill="$sun"/>
-  <path d="M0 190 C160 180 300 196 640 186 V360 H0Z" fill="#2d6676"/>
-  <path d="M0 240 C120 210 260 226 340 252 C430 280 540 250 640 234 V360 H0Z" fill="#1d5163"/>
-  <path d="M0 242 C120 212 260 228 340 254" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M0 190 C160 180 300 196 640 186 V360 H0Z" fill="#14b3c4"/>
+  <path d="M0 240 C120 210 260 226 340 252 C430 280 540 250 640 234 V360 H0Z" fill="#035e7b"/>
+  <path d="M0 242 C120 212 260 228 340 254" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
 </svg>
 SVG;
 }
@@ -168,6 +168,42 @@ SVG;
 // Sun height icon for each lesson slot (sunrise to late afternoon)
 function art_sun(int $i): string {
     $y = [20, 12, 7, 9, 15][$i] ?? 12;
-    $c = [ '#e09a6a', '#d8a24a', '#c8963e', '#d07a4a', '#c9573a'][$i] ?? '#c8963e';
-    return "<svg viewBox='0 0 30 30' aria-hidden='true'><circle cx='15' cy='$y' r='6' fill='$c'/><path d='M3 22h24' stroke='#12354a' stroke-width='2' stroke-linecap='round'/><path d='M7 26h16' stroke='#3f6f7a' stroke-width='2' stroke-linecap='round'/></svg>";
+    $c = ['#ffb347', '#ffc233', '#ffd23f', '#ffa53d', '#ff7a4a'][$i] ?? '#ffc233';
+    return "<svg viewBox='0 0 30 30' aria-hidden='true'><circle cx='15' cy='$y' r='6' fill='$c'/><path d='M3 22h24' stroke='#035e7b' stroke-width='2' stroke-linecap='round'/><path d='M7 26h16' stroke='#14b3c4' stroke-width='2' stroke-linecap='round'/></svg>";
+}
+
+// Keiki (kids) lesson: bright cartoon of a small surfer standing up on a soft-top, instructor alongside
+function art_keiki(string $id = 'kk'): string {
+    return <<<SVG
+<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a child standing up on a surfboard with an instructor beside them">
+  <defs>
+    <linearGradient id="$id-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fdbe4"/><stop offset="1" stop-color="#d9f6f4"/></linearGradient>
+    <linearGradient id="$id-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19c0cf"/><stop offset="1" stop-color="#0383a6"/></linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#$id-sky)"/>
+  <circle cx="520" cy="80" r="46" fill="#ffd23f"/>
+  <circle cx="520" cy="80" r="62" fill="#ffd23f" opacity=".25"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="120" cy="70" rx="48" ry="16"/><ellipse cx="160" cy="62" rx="34" ry="14"/><ellipse cx="330" cy="110" rx="40" ry="12"/></g>
+  <path d="M0 170 C60 150 110 120 170 128 C220 134 250 160 300 168 L300 180 H0Z" fill="#2f8f72"/>
+  <path d="M0 176 C160 168 320 180 640 172 V360 H0Z" fill="url(#$id-sea)"/>
+  <path d="M0 236 C90 214 170 214 250 236 C330 258 420 250 500 230 C560 216 600 214 640 220 V360 H0Z" fill="#0aa3bd"/>
+  <path d="M0 238 C90 216 170 216 250 238 C330 260 420 252 500 232 C560 218 600 216 640 222" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M0 300 C120 288 260 296 380 304 C480 310 560 300 640 296 V360 H0Z" fill="#ffe7b0"/>
+  <g transform="translate(250 228)">
+    <path d="M-92 18 C-60 6 70 6 104 16 C70 30 -60 32 -92 18Z" fill="#ff5d4a"/>
+    <path d="M-80 18 H92" stroke="#fff" stroke-width="3"/>
+    <g stroke="#7a4a2a" stroke-width="9" stroke-linecap="round" fill="none"><path d="M-14 14 L-4 -12 L10 14"/></g>
+    <rect x="-16" y="-44" width="24" height="34" rx="8" fill="#ffc233"/>
+    <g stroke="#7a4a2a" stroke-width="8" stroke-linecap="round" fill="none"><path d="M-14 -36 L-40 -50M6 -36 L32 -46"/></g>
+    <circle cx="-4" cy="-56" r="11" fill="#7a4a2a"/>
+    <path d="M-15 -60 a11 11 0 0 1 22 0" fill="#1d1d1d"/>
+  </g>
+  <g transform="translate(420 262)">
+    <circle cx="0" cy="-34" r="12" fill="#a0603a"/>
+    <rect x="-12" y="-22" width="24" height="26" rx="8" fill="#035e7b"/>
+    <g stroke="#a0603a" stroke-width="8" stroke-linecap="round"><path d="M-10 -14 L-44 -26"/></g>
+  </g>
+  <text x="34" y="336" font-family="Nunito, Trebuchet MS, sans-serif" font-weight="800" font-size="22" fill="#035e7b">Ages 5–12</text>
+</svg>
+SVG;
 }

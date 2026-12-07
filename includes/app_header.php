@@ -10,7 +10,8 @@ $staffNav = $isInstr
     ? ['today' => ['staff/index.php', 'My lessons']]
     : ['today' => ['staff/index.php', 'Today'], 'reservations' => ['staff/reservations.php', 'Reservations'],
        'customers' => ['staff/customers.php', 'Customers'], 'rentals' => ['staff/rentals.php', 'Boards & Rentals'],
-       'filming' => ['staff/filming.php', 'Filming']];
+       'filming' => ['staff/filming.php', 'Filming'], 'inquiries' => ['staff/inquiries.php', 'Chat inbox']];
+$newInq = $isInstr ? 0 : (int)val("SELECT COUNT(*) FROM Inquiry WHERE InquiryStatus = 'New'");
 $managerNav = ['overview' => ['manager/index.php', 'Overview'], 'schedule' => ['manager/schedule.php', 'Schedule'],
     'instructors' => ['manager/instructors.php', 'Instructors'], 'inventory' => ['manager/inventory.php', 'Board Inventory'],
     'reports' => ['manager/reports.php', 'Reports'], 'database' => ['manager/database.php', 'Database']];
@@ -21,9 +22,6 @@ $nav = $area === 'manager' ? $managerNav : $staffNav;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= h($pageTitle ?? 'SurfOps') ?> · SurfOps</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
 <link rel="icon" href="<?= url('assets/img/favicon.svg') ?>" type="image/svg+xml">
 </head>
@@ -36,7 +34,7 @@ $nav = $area === 'manager' ? $managerNav : $staffNav;
     </a>
     <nav class="app-nav" aria-label="SurfOps">
       <?php foreach ($nav as $navKey => [$navHref, $navLabel]): ?>
-        <a href="<?= url($navHref) ?>" class="<?= $navKey === $active ? 'active' : '' ?>"><?= h($navLabel) ?></a>
+        <a href="<?= url($navHref) ?>" class="<?= $navKey === $active ? 'active' : '' ?>"><?= h($navLabel) ?><?php if ($navKey === 'inquiries' && $newInq): ?> <span class="badge"><?= $newInq ?></span><?php endif; ?></a>
       <?php endforeach; ?>
     </nav>
     <div class="who">

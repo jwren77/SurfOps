@@ -20,9 +20,11 @@
 
     function summary() {
       const n = count(), type = typeEl.value, price = cfg.prices[type] * n;
+      const free = cfg.loyaltyFree ? cfg.prices[type] : 0;
       $('#s-type').textContent = type + ' lesson × ' + n;
       $('#s-price').textContent = money(price);
-      $('#s-total').textContent = money(price);
+      if ($('#s-loyal')) $('#s-loyal').textContent = '−' + money(free);
+      $('#s-total').textContent = money(price - free);
       $('#s-date').textContent = fmtDate(dateEl.value) + (timeEl.value ? ' · ' + fmtTime(timeEl.value) : '');
       const picked = $('input[name=instructor]:checked', form);
       const lbl = picked && picked.value !== 'best' ? picked.closest('.instr').querySelector('b').textContent : 'Best available';
@@ -136,4 +138,84 @@
   });
   const reset = $('#resetReqs');
   if (reset) reset.addEventListener('click', () => $$('.reqs input[data-req]').forEach(cb => { cb.checked = false; try { localStorage.removeItem('surfops-req-' + cb.dataset.req); } catch (e) {} }));
+
+  // ---------- chat assistant (answers FAQs, saves leads to the Inquiry table) ----------
+  const chat = $('#chat');
+  if (chat) {
+    const panel = $('#chat-panel'), fab = $('.chat-fab', chat), log = $('.chat-log', chat), chipsEl = $('.chat-chips', chat);
+    const input = $('.chat-input', chat), lead = $('.chat-lead', chat);
+    let asked = 0, greeted = false, offered = false;
+    const post = data => {
+      const fd = new FormData();
+      fd.append('csrf', chat.dataset.csrf);
+      Object.entries(data).forEach(([k, v]) => fd.append(k, v));
+      return fetch(chat.dataset.api, { method: 'POST', body: fd, credentials: 'same-origin' }).then(r => r.json());
+    };
+    const say = (who, text, link) => {
+      const b = document.createElement('div');
+      b.className = 'msg ' + who;
+      b.innerHTML = esc(text) + (link ? `<a class="btn btn-line btn-xs" href="${esc(link.href)}">${esc(link.label)}</a>` : '');
+      log.appendChild(b);
+      log.scrollTop = log.scrollHeight;
+    };
+    const chips = list => {
+      chipsEl.innerHTML = (list || []).map(c => `<button type="button">${esc(c)}</button>`).join('');
+    };
+    const showLead = topic => {
+      lead.hidden = false;
+      lead.topic.value = topic || 'Other';
+      chips([]);
+      lead.name.focus();
+      log.scrollTop = log.scrollHeight;
+    };
+    const open = show => {
+      panel.hidden = !show;
+      fab.setAttribute('aria-expanded', String(show));
+      chat.classList.toggle('open', show);
+      if (show && !greeted) {
+        greeted = true;
+        say('bot', 'Aloha! I can help with prices, open times, kids lessons and board rentals. What would you like to know?');
+        chips(['Prices', 'Open times today', 'Kids lessons', 'Board rentals', 'Talk to a person']);
+      }
+      if (show) input.message.focus();
+    };
+    const ask = text => {
+      if (!text.trim()) return;
+      say('me', text);
+      chips([]);
+      asked++;
+      post({ message: text }).then(r => {
+        say('bot', r.reply, r.link);
+        if (r.form) showLead(r.topic);
+        else if (r.chips) chips(r.chips);
+        if (r.offer) offered = true;
+        if (asked >= 3 && !offered && !r.form && lead.hidden) {
+          offered = true;
+          say('bot', 'Want our team to follow up? Leave your details and get 10% off your first lesson.');
+          chips(['Yes, contact me', ...(r.chips || []).slice(0, 2)]);
+        }
+      }).catch(() => say('bot', 'Sorry, I could not reach the server. Please try again.'));
+    };
+    fab.addEventListener('click', () => open(panel.hidden));
+    $('.chat-x', chat).addEventListener('click', () => { open(false); fab.focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { open(false); fab.focus(); } });
+    chipsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+    input.addEventListener('submit', e => { e.preventDefault(); const t = input.message.value; input.message.value = ''; ask(t); });
+    lead.addEventListener('submit', e => {
+      e.preventDefault();
+      const err = $('.chat-err', lead);
+      const data = { action: 'lead' };
+      ['topic', 'name', 'email', 'phone', 'date', 'message'].forEach(k => data[k] = lead[k].value.trim());
+      if (!data.name) { err.textContent = 'Please add your name.'; return; }
+      if (!data.email && !data.phone) { err.textContent = 'Add an email or a mobile number so we can reply.'; return; }
+      err.textContent = '';
+      post(data).then(r => {
+        if (!r.ok) { err.textContent = r.error || 'Please check your details.'; return; }
+        lead.hidden = true;
+        lead.reset();
+        say('bot', r.reply, r.link);
+        chips(['Prices', 'Open times today']);
+      }).catch(() => { err.textContent = 'Could not send. Please try again.'; });
+    });
+  }
 })();
