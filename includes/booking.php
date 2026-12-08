@@ -108,6 +108,16 @@ function upsert_customer(array $c): int {
  * Returns ['ok'=>true,'ref'=>..] or ['ok'=>false,'error'=>..].
  */
 function create_booking(array $in): array {
+    // If MySQL picks this transaction as a deadlock victim (SQLSTATE 40001), wait briefly and retry.
+    for ($try = 1; $try <= 5; $try++) {
+        $r = create_booking_once($in);
+        if ($r['ok'] || empty($r['retry'])) return $r;
+        usleep(random_int(20000, 120000) * $try);
+    }
+    return ['ok' => false, 'error' => 'The booking system is busy. Please try again in a moment.'];
+}
+
+function create_booking_once(array $in): array {
     $pdo = db();
     $date = $in['date']; $time = $in['time']; $type = $in['type'];
     $surfers = $in['participants'];
@@ -187,6 +197,7 @@ function create_booking(array $in): array {
         return ['ok' => true, 'ref' => $ref, 'id' => $resId, 'discount' => $discount];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException && in_array($e->getCode(), ['40001', '1213'], true)) return ['ok' => false, 'retry' => true];
         return ['ok' => false, 'error' => 'We could not save that booking: ' . h($e->getMessage())];
     }
 }
